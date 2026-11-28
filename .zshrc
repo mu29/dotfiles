@@ -27,7 +27,14 @@ FPATH="$HOMEBREW_PREFIX/share/zsh-completions:$FPATH"
 export CLICOLOR=1
 export LSCOLORS="Gxfxcxdxbxegedabagacad"
 alias ls="ls -G"
-autoload -Uz compinit
+autoload -Uz compinit compaudit
+# Drop group/other write bits from dirs compinit flags as insecure (e.g. Homebrew's share),
+# so the "Ignore insecure directories" prompt never appears.
+() {
+  local -a insecure
+  insecure=(${(f)"$(compaudit 2>/dev/null)"})
+  (( $#insecure )) && chmod go-w -- $insecure 2>/dev/null
+}
 compinit
 
 # Enable an interactive completion menu like oh-my-zsh's default behavior.
